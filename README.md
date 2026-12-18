@@ -8,11 +8,20 @@ A full-stack BTech Computer Science group project (Module 2: **Vector Spaces, Ba
 
 VectorSpace Studio bridges abstract linear algebra theory and real-world computing applications across five integrated, interactive modules:
 
-1. **Interactive Vector Playground (Group Member 1):** 2D & 3D vector addition, subtraction, scalar multiplication, and linear combinations with live coefficient sliders and Plotly vector plots.
-2. **Linear Independence Analyzer (Group Member 2):** Converts input vectors into column matrices (supporting rectangular matrices), computes SVD rank via NumPy, and identifies redundant vectors.
-3. **Basis & Dimension Calculator (Group Member 3):** Extracts an original-column basis for the span of input vectors, computes subspace dimension, and provides step-by-step explanations.
+1. **Interactive Vector Playground (Group Member 1):** 2D & 3D vector addition, subtraction, scalar multiplication, and linear combinations with live coefficient sliders and dynamic Plotly vector plots.
+2. **Linear Independence Analyzer (Group Member 2):** Converts input vectors into column matrices (supporting rectangular $M \times N$ matrices), computes SVD rank via NumPy with scale-aware numerical tolerance, and identifies redundant vectors.
+3. **Basis & Dimension Calculator (Group Member 3):** Extracts an original-column basis for the span of input vectors (via reorthogonalized Gram-Schmidt), computes subspace dimension, and provides step-by-step explanations.
 4. **RGB Color Space Simulator (Group Member 4):** Demonstrates how digital RGB colors are linear combinations `C = r(1,0,0) + g(0,1,0) + b(0,0,1)` with interactive sliders, presets, and a 3D color-cube plot.
-5. **Sensor Data Analyzer (Group Member 5):** Uses Pandas to load built-in or user-uploaded CSV sensor datasets, constructs feature matrices, computes rank, identifies redundant sensor channels, and visualizes telemetry.
+5. **Sensor Data Analyzer (Group Member 5):** Uses Pandas to load built-in or user-uploaded CSV sensor datasets, handles missing values, constructs feature matrices, computes rank, identifies redundant sensor channels, and visualizes multi-channel telemetry.
+
+---
+
+## Tech Stack
+
+- **Frontend:** React 18, Vite 6, Tailwind CSS 4, Plotly.js, Lucide Icons
+- **Backend:** Python, FastAPI, Pydantic, Uvicorn
+- **Math & Data Engine:** NumPy (SVD, Matrix Rank, Linear Algebra), Pandas (CSV Parsing & Telemetry)
+- **Testing:** Pytest, HTTPX
 
 ---
 
@@ -22,7 +31,7 @@ VectorSpace Studio bridges abstract linear algebra theory and real-world computi
 vector spaces project/
 ├── backend/
 │   ├── app/
-│   │   ├── main.py                # FastAPI entry point & CORS
+│   │   ├── main.py                # FastAPI entry point, CORS & optional static frontend serving
 │   │   ├── schemas.py             # Pydantic validation schemas
 │   │   └── routers/
 │   │       ├── vector.py          # /api/vector/*
@@ -42,15 +51,21 @@ vector spaces project/
 │   │   └── test_api_and_math.py   # Pytest suite
 │   └── requirements.txt
 ├── frontend/
+│   ├── public/
+│   │   └── plotly.min.js
 │   ├── src/
 │   │   ├── api/client.js          # REST API client
 │   │   ├── components/            # Layout, PlotlyChart, EducationalPanel, MatrixDisplay
 │   │   ├── context/ThemeContext.jsx
 │   │   ├── pages/                 # HomeDashboard + 5 features + AboutProject
 │   │   ├── App.jsx
+│   │   ├── index.css
 │   │   └── main.jsx
+│   ├── index.html
 │   ├── package.json
 │   └── vite.config.js
+├── .gitignore
+├── render.yaml                    # Render single-service full-stack deployment config
 └── README.md
 ```
 
@@ -101,6 +116,18 @@ From `backend/`:
 ```powershell
 .\.venv\Scripts\pytest -v
 ```
+
+---
+
+## Deployment
+
+The repository includes `render.yaml` for single-service full-stack deployment on Render:
+
+- **Build command:** `pip install -r backend/requirements.txt && cd frontend && npm install && npm run build`
+- **Start command:** `cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+- **Health check:** `/api/health`
+
+When `frontend/dist` exists, FastAPI automatically serves the built React app at `/`.
 
 ---
 
